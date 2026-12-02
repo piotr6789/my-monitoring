@@ -4,8 +4,10 @@ A query that Prometheus rejects (typo, wrong function, bad label matcher) fails 
 that merely returns no data is reported but not an error: many series appear only once something
 happens (a failed sync, a Web Vitals sample).
 
-Usage: python scripts/smoke_queries.py [prometheus-url]   (default http://localhost:9090)
-Stdlib only, so the deploy workflow needs no extra installation.
+Usage: python scripts/smoke_queries.py [prometheus-url]   (default http://127.0.0.1:9090)
+Stdlib only, so the deploy workflow needs no extra installation. The address is 127.0.0.1 on
+purpose: on Windows `localhost` first tries IPv6 and waits about two seconds per request, which made
+the check take minutes.
 """
 
 import json
@@ -47,7 +49,7 @@ def query(base: str, expr: str) -> dict:
 
 
 def main() -> int:
-    base = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:9090"
+    base = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:9090"
     failed, empty = [], []
     items = expressions()
     for where, expr in items:

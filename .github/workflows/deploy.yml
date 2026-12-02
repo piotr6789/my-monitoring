@@ -65,5 +65,5 @@ jobs:
       - name: Check dashboards and alert rules against the live Prometheus
         run: |
           Start-Sleep -Seconds 20   # let the first scrapes land
-          .\.venv\Scripts\python scripts\smoke_queries.py http://localhost:9090
+          .\.venv\Scripts\python scripts\smoke_queries.py http://127.0.0.1:9090
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
