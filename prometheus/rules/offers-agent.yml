@@ -1,0 +1,41 @@
+# Alert rules for the job-offer agent. They mirror what the agent already reports to Telegram
+# itself (see its docs/ARCHITECTURE.md), so they are for visibility: Prometheus' alert page and the
+# Grafana dashboards. They are also an independent check - the agent's own watchdog cannot report
+# a dead exporter or a dead host.
+groups:
+  - name: offers-agent
+    rules:
+      - alert: AgentMetricsDown
+        expr: up{job="offers-agent"} == 0
+        for: 3m
+        labels: {severity: critical, app: offers-agent}
+        annotations:
+          summary: The offers-agent exporter is not answering scrapes
+
+      - alert: AgentDatabaseUnreadable
+        expr: offers_agent_metrics_up == 0
+        for: 5m
+        labels: {severity: warning, app: offers-agent}
+        annotations:
+          summary: The exporter cannot read the agent's database
+
+      - alert: AgentPollerStalled
+        expr: time() - offers_agent_last_cycle_timestamp_seconds > clamp_min(3 * 60 * offers_agent_poll_interval_minutes, 2700)
+        for: 5m
+        labels: {severity: critical, app: offers-agent}
+        annotations:
+          summary: No poll cycle finished within max(3 x interval, 45 min)
+
+      - alert: AgentCyclesFailing
+        expr: offers_agent_cycle_failures >= 3
+        for: 5m
+        labels: {severity: warning, app: offers-agent}
+        annotations:
+          summary: Poll cycles keep ending with an error
+
+      - alert: AgentSourceFailing
+        expr: offers_agent_source_consecutive_failures >= 3
+        for: 5m
+        labels: {severity: warning, app: offers-agent}
+        annotations:
+          summary: "Source {{ $labels.source }} failed three polls in a row"

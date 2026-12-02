@@ -1,0 +1,12 @@
+apiVersion: 1
+providers:
+  - name: Dashboards as code
+    type: file
+    folder: ""
+    disableDeletion: true
+    allowUiUpdates: false
+    updateIntervalSeconds: 30
+    options:
+      path: /var/lib/grafana/dashboards
+      # One Grafana folder per sub-directory of grafana/dashboards (one per app, plus Platform).
+      foldersFromFilesStructure: true

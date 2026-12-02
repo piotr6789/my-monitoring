@@ -1,0 +1,69 @@
+# Deploys main to the owner's PC: every merged PR (push to main) runs the tests and, if they pass,
+# recreates the monitoring containers and checks every dashboard and alert query against the live
+# Prometheus.
+#
+# Runs on a self-hosted runner on that PC (label `my-monitoring`); it connects out to GitHub, so no
+# port is opened, and it must never run for pull requests (untrusted code on the owner's machine).
+# The production folder with the Grafana password comes from the repository variable MONITORING_HOME.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Never run two deployments at once; a newer push waits for the current one.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: github.repository == 'piotr6789/my-monitoring'
+    runs-on: [self-hosted, windows, my-monitoring]
+    timeout-minutes: 20
+    env:
+      MONITORING_HOME: ${{ vars.MONITORING_HOME }}
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v7
+
+      # The runner inherits the environment of whatever started it; read PATH from the registry so
+      # Python and Docker are found even if they were installed later.
+      - name: Load PATH from the registry
+        run: |
+          $paths = [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [Environment]::GetEnvironmentVariable("Path", "User")
+          $paths -split ";" | Where-Object { $_ } | Add-Content -Path $env:GITHUB_PATH -Encoding utf8
+
+      - name: Check production folder
+        run: |
+          if (-not $env:MONITORING_HOME) { throw "Repository variable MONITORING_HOME is not set" }
+          if (-not (Test-Path (Join-Path $env:MONITORING_HOME ".env"))) { throw "Missing .env in $env:MONITORING_HOME" }
+
+      - name: Run tests
+        run: |
+          py -3.12 -m venv .venv
+          .\.venv\Scripts\python -m pip install --quiet --disable-pip-version-check -e ".[dev]"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .\.venv\Scripts\python -m pytest -q
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      # Config files are bind-mounted, and Prometheus, Loki, Alloy and Grafana read them at start
+      # only (or on a slow poll), so containers are recreated: volumes (the data) are kept.
+      - name: Recreate containers
+        run: |
+          # Docker writes progress to stderr; only the exit code matters.
+          $ErrorActionPreference = "Continue"
+          docker compose --env-file (Join-Path $env:MONITORING_HOME ".env") up -d --force-recreate --remove-orphans --wait 2>&1 | Write-Host
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Check dashboards and alert rules against the live Prometheus
+        run: |
+          Start-Sleep -Seconds 20   # let the first scrapes land
+          .\.venv\Scripts\python scripts\smoke_queries.py http://localhost:9090
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

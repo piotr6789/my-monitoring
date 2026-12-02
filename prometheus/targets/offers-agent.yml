@@ -1,0 +1,5 @@
+# Job-offer agent (github.com/piotr6789/my-offers-agent-ai): metrics exporter reading its SQLite DB.
+- targets: ["offers-agent-metrics:9101"]
+  labels:
+    job: offers-agent
+    app: offers-agent

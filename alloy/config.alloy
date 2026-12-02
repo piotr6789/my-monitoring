@@ -1,0 +1,38 @@
+// Ships the logs of every container that opts in to Loki. An app opts in with two labels on its
+// containers (docs/ADDING-AN-APP.md):
+//   monitoring.logs=true      take this container's logs
+//   monitoring.app=<name>     the `app` label the logs get in Grafana
+// Nothing leaves the machine; apps already log structured text with sensitive fields redacted.
+discovery.docker "containers" {
+  host = "unix:///var/run/docker.sock"
+}
+
+discovery.relabel "apps" {
+  targets = discovery.docker.containers.targets
+
+  rule {
+    source_labels = ["__meta_docker_container_label_monitoring_logs"]
+    regex         = "true"
+    action        = "keep"
+  }
+  rule {
+    source_labels = ["__meta_docker_container_label_monitoring_app"]
+    target_label  = "app"
+  }
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+    target_label  = "service"
+  }
+}
+
+loki.source.docker "apps" {
+  host       = "unix:///var/run/docker.sock"
+  targets    = discovery.relabel.apps.output
+  forward_to = [loki.write.local.receiver]
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

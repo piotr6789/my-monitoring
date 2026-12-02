@@ -1,0 +1,5 @@
+# MyInvoices (github.com/piotr6789/my-invoices): FastAPI app, /metrics on port 8000.
+- targets: ["myinvoices-app:8000"]
+  labels:
+    job: myinvoices
+    app: myinvoices

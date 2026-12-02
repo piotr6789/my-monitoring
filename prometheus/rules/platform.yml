@@ -1,0 +1,16 @@
+# Alert rules for the monitoring stack itself.
+groups:
+  - name: monitoring-stack
+    rules:
+      - alert: MonitoringComponentDown
+        expr: up{job=~"prometheus|loki|grafana"} == 0
+        for: 3m
+        labels: {severity: warning, app: monitoring}
+        annotations:
+          summary: "{{ $labels.job }} of the monitoring stack is not answering scrapes"
+
+      - alert: RuleEvaluationFailing
+        expr: increase(prometheus_rule_evaluation_failures_total[15m]) > 0
+        labels: {severity: warning, app: monitoring}
+        annotations:
+          summary: Prometheus failed to evaluate an alert rule
