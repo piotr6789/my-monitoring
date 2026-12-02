@@ -5,6 +5,9 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 
+# Targets written by the App Launcher when this checkout is run by hand
+prometheus/managed/
+
 # Secrets and runtime state live in the production folder, never here
 .env
 .env.*

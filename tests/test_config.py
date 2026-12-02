@@ -60,6 +60,25 @@ def test_prometheus_config_matches_the_mounted_directories():
                 assert str(Path(pattern).parent).replace("\\", "/") in mounts
 
 
+def test_launcher_managed_targets_come_from_the_production_folder_and_are_read_only():
+    compose = load(ROOT / "docker-compose.yml")
+    mounts = compose["services"]["prometheus"]["volumes"]
+    managed = [m for m in mounts if m.endswith(":/etc/prometheus/managed-targets:ro")]
+    assert len(managed) == 1
+    assert managed[0].startswith("${MONITORING_HOME:-"), "must come from the production folder"
+    config = load(ROOT / "prometheus" / "prometheus.yml")
+    files = [
+        f for job in config["scrape_configs"] for sd in job["file_sd_configs"] for f in sd["files"]
+    ]
+    assert "/etc/prometheus/managed-targets/*.yml" in files
+
+
+def test_apps_are_not_committed_as_static_targets():
+    # Apps are registered by the launcher while they are monitored; a committed target would
+    # be scraped (and reported as down) even when the app is switched off on purpose.
+    assert [p.name for p in TARGET_FILES] == ["monitoring-stack.yml"]
+
+
 # --- scrape targets (one file per app) ---------------------------------------------------
 
 @pytest.mark.parametrize("path", TARGET_FILES, ids=lambda p: p.name)

@@ -37,9 +37,17 @@ Declaring the network with a fixed `name` (not `external`) is deliberate: whiche
 first creates it and the others attach, so no deploy order or manual `docker network create` is
 needed, and an app keeps starting when the hub is not installed.
 
-## 3. Register the target (here)
+## 3. Register the target (in the App Launcher catalog)
 
-`prometheus/targets/my-app.yml`:
+Targets are not committed here: an app that is switched off on purpose would be scraped and reported
+as down. The App Launcher registers the target only while the app's Monitoring switch is on. In its
+catalog (`catalog/apps.default.json`) give the app:
+
+```json
+"metrics": { "address": "my-app:8000", "job": "my-app", "app": "my-app" }
+```
+
+The launcher then writes `<production folder>/targets/launcher-my-app.yml`:
 
 ```yaml
 - targets: ["my-app:8000"]
@@ -48,8 +56,10 @@ needed, and an app keeps starting when the hub is not installed.
     app: my-app
 ```
 
-Prometheus picks the file up within 30 seconds. For a non-default path add the label
-`__metrics_path__: /custom`. `job` and `app` are required (checked by the tests); every dashboard
+Prometheus picks the file up within 30 seconds. Without the launcher you can write such a file
+by hand into the same folder (any name not starting with `launcher-`; the launcher never touches
+those). A non-default metrics path needs the label `__metrics_path__: /custom`, which the launcher
+does not write yet, so give such an app a `/metrics` route. `job` and `app` are required (checked by the tests); every dashboard
 and alert rule filters on them.
 
 ## 4. Add a dashboard and, if useful, alert rules (here)
@@ -67,6 +77,6 @@ Open a pull request. CI validates the files; after the merge the deploy recreate
 
 - [ ] Metrics reachable from the `monitoring` network, counts and states only
 - [ ] Compose: network + alias, `monitoring.*` labels
-- [ ] `prometheus/targets/<app>.yml` with `job` and `app`
+- [ ] `metrics` entry (address, `job`, `app`) in the App Launcher catalog
 - [ ] Dashboard in its own folder, rules with severity and summary
 - [ ] After deploy: *Command center* shows the app as UP and the smoke test passes

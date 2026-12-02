@@ -45,6 +45,12 @@ jobs:
           if (-not $env:MONITORING_HOME) { throw "Repository variable MONITORING_HOME is not set" }
           if (-not (Test-Path (Join-Path $env:MONITORING_HOME ".env"))) { throw "Missing .env in $env:MONITORING_HOME" }
 
+      # Prometheus reads the targets the App Launcher registers from this folder of the production
+      # folder; it must exist before the bind mount is created.
+      - name: Ensure the launcher targets folder exists
+        run: |
+          New-Item -ItemType Directory -Force (Join-Path $env:MONITORING_HOME "targets") | Out-Null
+
       - name: Run tests
         run: |
           py -3.12 -m venv .venv
