@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   deploy:
-    if: github.repository == 'piotr6789/my-monitoring'
+    if: github.repository == 'piotr6789/my-monitoring' && github.ref == 'refs/heads/main'
     runs-on: [self-hosted, windows, my-monitoring]
     timeout-minutes: 20
     env:
