@@ -14,8 +14,10 @@ which the monitored apps join. Versions are pinned.
 
 ## Data flow
 
-**Metrics (pull).** Prometheus reads `prometheus/targets/*.yml` (file service discovery, refreshed
-every 30 s) and scrapes each target's `/metrics` every 15 s. Labels from the target files (`job`,
+**Metrics (pull).** Prometheus reads two folders with file service discovery (refreshed every 30 s):
+`prometheus/targets/*.yml` (committed; only the stack itself) and `managed-targets/*.yml`, a bind mount of
+`<production folder>/targets` where the App Launcher writes `launcher-<app>.yml` while an app's
+Monitoring switch is on. It then scrapes each target's `/metrics` every 15 s. Labels from the target files (`job`,
 `app`) are attached to every series; dashboards and rules filter on them, so adding an app never
 changes existing queries.
 

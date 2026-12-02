@@ -1,5 +1,9 @@
-# One scrape job for every app. Apps are not listed here: each app drops a file into
-# prometheus/targets/ (see docs/ADDING-AN-APP.md) and Prometheus picks it up within 30 s.
+# One scrape job for every app. Apps are not listed here. Two folders hold target files and Prometheus
+# picks changes up within 30 s:
+#   targets/          committed here; only the stack itself (monitoring-stack.yml), which always runs
+#   managed-targets/  written by the App Launcher (launcher-<app>.yml) while an app's Monitoring
+#                     switch is on, so an app that was switched off is not reported as down
+# See docs/ADDING-AN-APP.md.
 global:
   scrape_interval: 15s
   evaluation_interval: 30s
@@ -10,5 +14,7 @@ rule_files:
 scrape_configs:
   - job_name: apps
     file_sd_configs:
-      - files: ["/etc/prometheus/targets/*.yml"]
+      - files:
+          - /etc/prometheus/targets/*.yml
+          - /etc/prometheus/managed-targets/*.yml
         refresh_interval: 30s

@@ -20,6 +20,9 @@ services:
       - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - ./prometheus/rules:/etc/prometheus/rules:ro
       - ./prometheus/targets:/etc/prometheus/targets:ro
+      # Targets of the apps are written by the App Launcher while an app's Monitoring switch is on.
+      # The folder lives in the production folder, so it survives redeployments of this stack.
+      - ${MONITORING_HOME:-./prometheus/managed}/targets:/etc/prometheus/managed-targets:ro
       - prometheus-data:/prometheus
     networks: [monitoring]
     healthcheck:

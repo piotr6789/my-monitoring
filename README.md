@@ -74,8 +74,10 @@ flowchart LR
 Three small conventions, none of them requires editing hub configuration files:
 
 1. **Join the network:** the app's container joins the `monitoring` network under a unique alias.
-2. **Register the metrics:** add `prometheus/targets/<app>.yml` here (the target alias and two
-   labels). Prometheus reloads it within 30 seconds.
+2. **Register the metrics:** add the app to the App Launcher catalog (`metrics`: alias:port, `job`,
+   `app`). The launcher writes the target file while the app's Monitoring switch is on and removes it
+   when it is off, so a switched-off app is never reported as down. Prometheus reloads within 30 seconds.
+   Without the launcher, drop a `*.yml` file into the production folder's `targets/` by hand.
 3. **Opt in to logs:** two Docker labels on the app's containers: `monitoring.logs=true` and
    `monitoring.app=<name>`.
 
@@ -115,7 +117,8 @@ Then add a dashboard JSON under `grafana/dashboards/<App name>/` and, optionally
 docker-compose.yml          the stack (Prometheus, Loki, Alloy, Grafana) and the shared network
 prometheus/
   prometheus.yml            one file_sd scrape job for all apps
-  targets/<app>.yml         how to reach each app: one file per app
+  targets/                  committed targets: only the stack itself (always running)
+  (MONITORING_HOME)/targets launcher-managed targets, one file per monitored app (not in git)
   rules/<app>.yml           alert rules
 loki/loki.yml               log storage and 14-day retention
 alloy/config.alloy          log collection by Docker label
