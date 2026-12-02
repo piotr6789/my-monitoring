@@ -157,4 +157,4 @@ simply shows the monitoring stack's own health. Setup on a new machine, includin
 
 ## License
 
-Private repository, all rights reserved. See [`LICENSE`](LICENSE).
+[MIT](LICENSE).
