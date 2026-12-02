@@ -35,3 +35,12 @@ docker compose --env-file C:\projekty\my-monitoring-prod\.env up -d --wait
 Stop the old Prometheus, Grafana, Loki and Alloy containers first: the hub binds the same
 localhost ports (3000, 9090). Their data volumes are not reused; history starts fresh in the hub.
 Then make the app join the `monitoring` network (`docs/ADDING-AN-APP.md`).
+
+## Publishing the repository
+
+Right after switching the visibility to public run `.\.venv\Scripts\python scripts\harden_repo.py`:
+approval for every outside contributor's workflow, read-only default token, secret scanning with
+push protection, Dependabot alerts and a `protect-main` ruleset (pull request required, no
+force-push). The self-hosted runner must never run pull request code: `tests/test_workflow_safety.py`
+fails the build if a workflow using it gets a `pull_request`-like trigger, and `deploy.yml` is
+limited to `main`. Keep the runner under a normal (non-admin) Windows account.
