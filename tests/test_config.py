@@ -115,7 +115,7 @@ def test_alert_rules_have_expression_severity_and_summary():
 
 def test_dashboards_exist_for_the_hub_and_each_app():
     folders = {p.parent.name for p in DASHBOARDS}
-    assert {"Platform", "MyInvoices", "Offers Agent"} <= folders
+    assert {"Platform", "MyInvoices", "Offers Agent", "MyPortfolio"} <= folders
 
 
 @pytest.mark.parametrize("path", DASHBOARDS, ids=lambda p: p.name)
