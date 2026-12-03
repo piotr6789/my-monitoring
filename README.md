@@ -90,6 +90,7 @@ Then add a dashboard JSON under `grafana/dashboards/<App name>/` and, optionally
 |---|---|---|---|
 | **MyInvoices**, private invoicing and tax overview for a Polish B2B contractor | FastAPI `/metrics`: HTTP, KSeF sync state, invoices, Web Vitals | request rates and latency, sync health, invoices by state, runtime, browser performance | app down, stale KSeF sync, failing sync, rejected invoice, 5xx rate, slow requests |
 | **Offers agent**, 24/7 job-offer pipeline delivering to Telegram | Read-only exporter on its SQLite database: poller, sources, pipeline, decisions, Claude spend | poller and source health, pipeline throughput, owner decisions, Claude calls and cost | exporter down, poller stalled, source failing, cycles failing |
+| **MyPortfolio**, private stock-portfolio tracker built from broker statement exports | FastAPI `/metrics`: HTTP, state gauges (price freshness, refresh failures and reasons, provider daily budget, import issues, backups), browser Web Vitals | overview, prices and providers, traffic, Web Vitals per page, runtime, logs | app down, stale prices, failing refresh, provider budget, backup stale or failing, 5xx, slow requests |
 | **Monitoring stack** itself | Prometheus, Loki and Grafana self-metrics | *Command center*: every app up or down, firing alerts, scrape health, logs from all apps | component down, rule evaluation failing |
 
 ## Engineering practices
